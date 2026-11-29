@@ -1,4 +1,7 @@
-FROM tailucas/base-app:latest
+# The base image is pinned by CI through BASE_TAG (see .base-app-tag);
+# a local build defaults to :latest.
+ARG BASE_TAG=latest
+FROM ghcr.io/tailucas/base-app:${BASE_TAG}
 # production image: uv installs main dependencies only (ignore default dependency groups)
 ENV UV_NO_DEFAULT_GROUPS=1
 # for system/site packages

@@ -8,6 +8,8 @@ DOCKER_URL := https://docs.docker.com/engine/install
 DOCKER_COMPOSE_URL := https://docs.docker.com/compose/install
 DEVCLI_URL := https://code.visualstudio.com/docs/devcontainers/devcontainer-cli
 CHECK_USER := vscode
+# the base image is pinned in .base-app-tag so local and CI builds agree
+BASE_TAG ?= $(shell cat .base-app-tag)
 
 .PHONY: help check dev dev-build dev-up datadir python update configure build push run rund test lint
 
@@ -75,7 +77,7 @@ configure: ## Regenerate .env from 1Password (always runs; use after a rotation)
 
 build: ## Build the app container image
 	@docker -v
-	docker compose --env-file base.env --progress plain build
+	docker compose --env-file base.env --progress plain build --build-arg BASE_TAG=$(BASE_TAG)
 
 push: build ## Push the built image to Docker Hub
 	@docker compose images

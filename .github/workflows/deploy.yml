@@ -85,6 +85,8 @@ jobs:
         working-directory: ${{ env.STACK_DIR }}
         run: |
           set -euo pipefail
+          # remember what was running, so Verify can tell a recreate from a no-op
+          docker compose ps -q app > "${RUNNER_TEMP}/app-container-before" || true
           docker compose up -d --remove-orphans
           docker compose ps
 
@@ -94,27 +96,74 @@ jobs:
           set -euo pipefail
           cid="$(docker compose ps -q app)"
           test -n "${cid}" || { echo "::error::no container for service 'app'"; exit 1; }
+          before="$(cat "${RUNNER_TEMP}/app-container-before" 2>/dev/null || true)"
 
-          # No usable endpoint and the app's own log lines do not reach
-          # `docker logs`, so supervisord's view is the available signal.
-          # Do not use `ss -ltn`: docker-proxy accepts every published port
-          # whether or not anything is behind it.
-          for _ in $(seq 1 10); do
-            docker logs "${cid}" 2>&1 | grep -q "success: app entered RUNNING state" && break
-            sleep 2
-          done
-          docker logs "${cid}" 2>&1 | grep -q "success: app entered RUNNING state"             || { echo "::error::supervisord never reported the app as RUNNING"; docker logs --tail 40 "${cid}"; exit 1; }
+          echo "container=${cid} image=$(docker inspect -f '{{.Config.Image}}' "${cid}") id=$(docker inspect -f '{{.Image}}' "${cid}")"
 
-          sleep 30
+          # Assert on container state, not on log text: grepping the log of a
+          # long-lived container is stale, and `grep -q` closes the pipe so
+          # `docker logs` dies of SIGPIPE while `pipefail` reports the match as a
+          # failure. Materialise the log once and match the file instead.
+          log_matches() {
+            local log
+            log="$(mktemp)"
+            if ! docker logs "$1" >"${log}" 2>&1; then rm -f "${log}"; return 1; fi
+            if ! grep -q -- "$2" "${log}"; then rm -f "${log}"; return 1; fi
+            rm -f "${log}"
+          }
 
-          test "$(docker inspect -f '{{.State.Running}}' "${cid}")" = true             || { echo "::error::container is not running"; docker logs --tail 40 "${cid}"; exit 1; }
-          if docker logs "${cid}" 2>&1 | grep -q "exited: app"; then
-            echo "::error::the app exited unexpectedly after starting"
-            docker logs --tail 40 "${cid}"; exit 1
+          # The base image declares HEALTHCHECK /opt/app/healthcheck.sh, which
+          # fails unless every supervised program is RUNNING (see base-app's
+          # container.md section 8). An image built before it reports "none",
+          # and the state assertions below still apply.
+          wait_healthy() {
+            local status=""
+            for _ in $(seq 1 20); do
+              status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$1")"
+              case "${status}" in
+                healthy) echo "health: healthy"; return 0 ;;
+                none) echo "health: image declares no HEALTHCHECK; relying on program state"; return 0 ;;
+              esac
+              sleep 3
+            done
+            echo "::error::container never became healthy (last status: ${status})"
+            docker inspect -f '{{json .State.Health}}' "$1" | head -c 4000; echo
+            return 1
+          }
+
+          if [ "${cid}" = "${before}" ]; then
+            # the image digest did not change, so compose left the container
+            # alone: there is no startup to observe, only state to assert
+            echo "Container unchanged (image already current); asserting state only."
+            test "$(docker inspect -f '{{.State.Running}}' "${cid}")" = true \
+              || { echo "::error::container is not running"; docker logs --tail 40 "${cid}"; exit 1; }
+            wait_healthy "${cid}"
+          else
+            echo "Container recreated; waiting for the app to report startup."
+            for _ in $(seq 1 20); do
+              log_matches "${cid}" "success: app entered RUNNING state" && break
+              sleep 3
+            done
+            log_matches "${cid}" "success: app entered RUNNING state" \
+              || { echo "::error::supervisord never reported the app as RUNNING"; docker logs --tail 60 "${cid}"; exit 1; }
+
+            # start-up failures surface within seconds
+            sleep 30
+
+            test "$(docker inspect -f '{{.State.Running}}' "${cid}")" = true \
+              || { echo "::error::container is not running"; docker logs --tail 40 "${cid}"; exit 1; }
+            # valid here and only here: the log belongs to this deploy
+            if log_matches "${cid}" "exited: app"; then
+              echo "::error::the app exited unexpectedly after starting"
+              docker logs --tail 40 "${cid}"; exit 1
+            fi
+            test "$(docker inspect -f '{{.RestartCount}}' "${cid}")" = 0 \
+              || { echo "::error::container has restarted"; exit 1; }
+            wait_healthy "${cid}"
           fi
 
-          docker inspect "${cid}" --format 'status={{.State.Status}} restarts={{.RestartCount}}'
-          docker logs --tail 8 "${cid}"
+          docker inspect "${cid}" --format 'status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} restarts={{.RestartCount}}'
+          docker logs --tail 10 "${cid}"
 
       - name: Log out of GHCR
         if: always()
