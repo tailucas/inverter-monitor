@@ -13,9 +13,10 @@ keywords:
 ---
 # Deployment — building and shipping `inverter-monitor` with GitHub Actions
 
-**Status: repo changes applied 2026-11-27, NOT committed, NOT yet deployable.**
-The live stack on `acer` was deliberately left untouched (§7 closes the ordering
-dependency before the first deploy).
+**Status: GitHub Actions CI and deploy workflows are committed and active on
+the `master` branch.** The repo compose deliberately does not use compose
+`secrets:`; runtime 1Password credentials come from the host `.env` (mode
+`0600`). Verify the live stack with §6 before changing it.
 
 Reference implementation: `tailucas/simple-app` (`.opencode/rules/github-actions.md`).
 Runner facts: home-lab `.opencode/rules/github-runner.md`, `docs/ci-deploy.md`.
@@ -38,7 +39,7 @@ Three consequences that shape deployment:
 | Requirement | Detail |
 |---|---|
 | **Serial device** | `devices: ["/dev/ttyUSB0:/dev/ttyUSB0"]`. The host node is `crw-rw---- root:dialout`; the image adds `app` to `dialout` (`usermod -aG dialout app`). If the USB adapter re-enumerates as `/dev/ttyUSB1`, the container fails to start — that is a host problem, not an image problem. |
-| **1Password Connect** | Runtime dependency: `Creds()` is used in `app/__main__.py`, `app/sonoff.py`, `app/telegram_bot.py`, `app/gemini_image.py`. Live it arrives via compose `secrets:` → `/run/secrets/*`; `.env` has **no `OP_*`**. |
+| **1Password Connect** | Runtime dependency: `Creds()` is used in `app/__main__.py`, `app/sonoff.py`, `app/telegram_bot.py`, `app/gemini_image.py`. The repo compose deliberately does not declare `secrets:`; the host `.env` (mode `0600`) supplies `OP_CONNECT_HOST=http://host.docker.internal:8082`, `OP_CONNECT_TOKEN` and `OP_VAULT`. |
 | **Telegram token** | One poller only. Two containers with the same bot token produce `Conflict: terminated by other getUpdates request` and **both** stop responding. Never run a second copy for a canary, and never deploy this stack to `giada` as a spare. |
 | **`BMS_SERIAL_PORT`** | Must match the container-side device path (`/dev/ttyUSB0`). |
 | **`./data`** | See §3. |
@@ -78,7 +79,7 @@ Rules:
 | Devices | `/dev/ttyUSB0` (present on `acer`, `root:dialout`) |
 | Image ref | `tailucas/inverter-monitor:latest` (`lab_image_inverter_monitor`) |
 | Catalog | `ansible/vars/container_catalog.yml` → `inverter-monitor` |
-| Secrets live | `/run/secrets/op_connect_token`, `/run/secrets/op_vault`; no `OP_*` in `.env` |
+| Secrets live | Host `.env` (mode `0600`) carries `OP_CONNECT_HOST=http://host.docker.internal:8082`, `OP_CONNECT_TOKEN` and `OP_VAULT`; compose `secrets:` is not used |
 | Repo | `tailucas/inverter-monitor`, branch **`master`** |
 
 ## 5. What is specific to this project
@@ -130,25 +131,22 @@ Why not something better:
 the real confirmation is a reading appearing in a `gauge_all_*.db`, or a Telegram
 reply.
 
-## 7. Before the first deploy — ordering matters
+## 7. If a host still has the pre-migration secrets layout
 
-The repo compose no longer declares `secrets:`, but the **host was not touched**:
+The repo contract is: `docker-compose.yml` has no `secrets:` block, and the host
+`.env` carries `OP_CONNECT_HOST=http://host.docker.internal:8082`,
+`OP_CONNECT_TOKEN` and `OP_VAULT` (mode `0600`). If a host still has the old
+layout, migrate it in this order before deploying:
 
-* `/home/tai/inverter-monitor/docker-compose.yml` still has `secrets:` and still
-  relies on the operator's shell;
-* `/home/tai/inverter-monitor/.env` still has **no `OP_*`**.
-
-Before deploying, in this order:
-
-1. Add `OP_CONNECT_HOST=http://host.docker.internal:8082`, `OP_CONNECT_TOKEN`,
-   `OP_VAULT` to the host `.env` (`chmod 600`). The token is already inside the
-   running container: `docker exec <cid> cat /run/secrets/op_connect_token` copies
-   it without printing it.
-2. Mirror the `secrets:` removal on the host compose.
-3. Prove it: `env -u OP_CONNECT_TOKEN -u OP_VAULT docker compose up -d --force-recreate`,
+1. Ensure `/dev/ttyUSB0` exists as a character device and is mapped into the container.
+2. Add the three `OP_*` values to the host `.env` (mode `0600`). Use the values already
+   inside the running container at `/run/secrets/op_connect_token` and
+   `/run/secrets/op_vault` without printing them.
+3. Remove the `secrets:` block from the host compose so it mirrors the repo.
+4. Prove it with `env -u OP_CONNECT_TOKEN -u OP_VAULT docker compose up -d --force-recreate`,
    then confirm the container stays up with `restarts=0` and a new row lands in
    `data/gauge_all_*.db`.
-4. Only then grant the repo to `acer-deploy`.
+5. Only then allow `deploy.yml` to run.
 
 ## 8. Related documents
 
