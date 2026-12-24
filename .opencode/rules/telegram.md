@@ -1,5 +1,5 @@
 ---
-paths:
+globs:
   - "app/**"
   - "pyproject.toml"
   - "ruff.toml"
@@ -11,7 +11,7 @@ This project follows the `tailucas_pylib` framework pattern used across multiple
 
 > **Logging:** all logging in this project is structured (static message +
 > `extra` fields). Interpolated log messages are banned — see
-> `.clinerules/logging.md`.
+> `.opencode/rules/logging.md`.
 
 ---
 
@@ -58,7 +58,7 @@ def terminator(loop: AbstractEventLoop) -> None:
 ```
 
 > Logging is always structured (static message + `extra` fields).
-> See `.clinerules/logging.md` for the full standard.
+> See `.opencode/rules/logging.md` for the full standard.
 
 ### Imports from `tailucas_pylib`
 

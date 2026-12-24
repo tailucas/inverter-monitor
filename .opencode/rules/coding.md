@@ -1,5 +1,5 @@
 ---
-paths:
+globs:
   - "app/**"
   - "tests/**"
   - "pyproject.toml"

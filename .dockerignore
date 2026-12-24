@@ -2,7 +2,7 @@
 # and must never be uploaded to a CI runner.
 .git
 .github
-.clinerules
+.opencode
 .devcontainer
 .venv
 data

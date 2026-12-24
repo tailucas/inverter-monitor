@@ -1,11 +1,24 @@
+---
+globs:
+  - 'Makefile'
+  - 'Dockerfile'
+  - 'docker-compose.yml'
+  - 'config/**'
+  - 'app/**'
+keywords:
+  - deploy
+  - rollback
+  - acer
+  - ttyUSB0
+---
 # Deployment — building and shipping `inverter-monitor` with GitHub Actions
 
 **Status: repo changes applied 2026-11-27, NOT committed, NOT yet deployable.**
 The live stack on `acer` was deliberately left untouched (§7 closes the ordering
 dependency before the first deploy).
 
-Reference implementation: `tailucas/simple-app` (`.clinerules/github-actions.md`).
-Runner facts: home-lab `.clinerules/github-runner.md`, `docs/ci-deploy.md`.
+Reference implementation: `tailucas/simple-app` (`.opencode/rules/github-actions.md`).
+Runner facts: home-lab `.opencode/rules/github-runner.md`, `docs/ci-deploy.md`.
 This file covers only what is different for **this** app.
 
 ## 1. What this application is
@@ -141,11 +154,11 @@ Before deploying, in this order:
 
 | Document | Why |
 |---|---|
-| `tailucas/simple-app` → `.clinerules/github-actions.md` | reference implementation and environment/1Password rules |
-| `tailucas/net-tool` → `.clinerules/deploy.md` | the supervisord-based verification pattern this file reuses |
+| `tailucas/simple-app` → `.opencode/rules/github-actions.md` | reference implementation and environment/1Password rules |
+| `tailucas/net-tool` → `.opencode/rules/deploy.md` | the supervisord-based verification pattern this file reuses |
 | home-lab → `docs/ci-deploy.md` | adoption checklist and ownership boundary |
-| home-lab → `.clinerules/github-runner.md` | runner names, groups, labels, silent-failure pitfalls |
-| home-lab → `.clinerules/hosts.md` | `/dev/ttyUSB0` is listed there as a stack prerequisite |
+| home-lab → `.opencode/rules/github-runner.md` | runner names, groups, labels, silent-failure pitfalls |
+| home-lab → `.opencode/rules/hosts.md` | `/dev/ttyUSB0` is listed there as a stack prerequisite |
 
 ## Base image pinning
 

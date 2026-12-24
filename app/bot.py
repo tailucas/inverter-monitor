@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Telegram bot thread and command handlers for inverter-monitor.
 
-Follows conventions from .clinerules/telegram.md:
+Follows conventions from .opencode/rules/telegram.md:
 handler signatures, standard skeleton, parse modes, emoji, error handler,
 and terminator shutdown.
 
