@@ -116,7 +116,7 @@ The application is built around a modular, event-driven architecture using ZeroM
 [![Sentry][sentry-shield]][sentry-url]
 [![1Password][1p-shield]][1p-url]
 
-- **Python ≥ 3.12** with uv package manager
+- **Python ≥ 3.14** with uv package manager
 - **ZeroMQ** — In-process thread communication
 - **InfluxDB** — Time-series metric storage
 - **OpenTelemetry** — Metrics, traces, and logs export via OTLP
