@@ -27,9 +27,6 @@ RUN rm -f ./config/cron/base_job
 RUN "${APP_DIR}/app_setup.sh"
 # add the project application
 COPY app/__main__.py ./app/
-# override configuration
-COPY config/app.conf ./config/app.conf
-COPY config/field_mappings.txt ./config/field_mappings.txt
 # Python
 COPY app ./app
 COPY pyproject.toml uv.lock ./
@@ -39,6 +36,9 @@ RUN usermod -aG dialout app
 # switch to run user now because uv does not use the environment to infer
 USER app
 RUN "${APP_DIR}/python_setup.sh"
+# override configuration (frequent edits, cheap to invalidate)
+COPY --chown=app:app config/app.conf ./config/app.conf
+COPY --chown=app:app config/field_mappings.txt ./config/field_mappings.txt
 # override entrypoint
-COPY app_entrypoint.sh .
+COPY --chown=app:app app_entrypoint.sh .
 CMD ["/opt/app/entrypoint.sh"]
