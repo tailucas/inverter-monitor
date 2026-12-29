@@ -76,7 +76,7 @@ requires-dist = [
     { name = "pyserial", specifier = ">=3.5" },
     { name = "python-telegram-bot", specifier = ">=22.7" },
     { name = "requests", specifier = ">=2.34.2" },
-    { name = "tailucas-pylib", extras = ["creds", "monitoring", "mq"], specifier = ">=0.7.7" },
+    { name = "tailucas-pylib", extras = ["creds", "monitoring", "mq"], specifier = ">=0.10.5" },
 ]
 
 [package.metadata.requires-dev]
@@ -1805,7 +1805,7 @@ wheels = [
 
 [[package]]
 name = "tailucas-pylib"
-version = "0.10.3"
+version = "0.10.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-dateutil" },
@@ -1814,9 +1814,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sentry-sdk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/95/f7/aefe17c2ca70b4f65c2e2741f49596fcba62e482adf6f06da74ee6435abc/tailucas_pylib-0.10.3.tar.gz", hash = "sha256:167ad2845d4d16ed809ebf5e63fc7e6748016b9c108b36a391471c4b591e0460", size = 36057, upload-time = "2026-12-28T09:15:47.548Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8d/20/968d4f9620d277d6f616a06fe2980a770b47d53284c42d3a572c6219b8cb/tailucas_pylib-0.10.5.tar.gz", hash = "sha256:c887e234f3465922f714304095f147effdd1e510e914e48cd4be10d93d2e7d77", size = 37672, upload-time = "2026-12-29T06:32:38.102Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/db/c2/09bb12d0dacfd5955a5518646b522c94a4f3fc77153e32126bc090d27c3b/tailucas_pylib-0.10.3-py3-none-any.whl", hash = "sha256:1d1adbbc27428a2cef990f1649f6c430afe9e851f9bfc3d873f2f4d8a3a563b4", size = 41043, upload-time = "2026-12-28T09:15:46.216Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/2b/57adbb935de9e6920904d0a8c4105ba1fb969883a9f04a94d6c063c7f61f/tailucas_pylib-0.10.5-py3-none-any.whl", hash = "sha256:0f0a10231f540d546a2ca8e0bbb721bba3735707eec6a9253b2f1a3fd1c2cabb", size = 42849, upload-time = "2026-12-29T06:32:36.703Z" },
 ]
 
 [package.optional-dependencies]
