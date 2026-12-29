@@ -29,6 +29,7 @@ from tailucas_pylib.app import AppThread
 from tailucas_pylib.creds import Creds
 from tailucas_pylib.flags import is_flag_enabled
 from tailucas_pylib.handler import exception_handler
+from tailucas_pylib.health import HealthServer, HealthState
 from tailucas_pylib.process import SignalHandler
 from tailucas_pylib.threads import bye, die, thread_nanny
 from tailucas_pylib.zmq import URL_WORKER_APP, Closable, try_close, zmq_socket, zmq_term
@@ -2455,6 +2456,13 @@ def main():
         )
     else:
         log.warning("Telegram bot is disabled.")
+    health_state = HealthState(
+        started_at=time.monotonic(),
+        details={"app_name": APP_NAME},
+    )
+    health_server = HealthServer(state=health_state, host="127.0.0.1", port=8088)
+    health_server.start()
+
     nanny = threading.Thread(
         name="nanny", target=thread_nanny, args=(signal_handler,), daemon=True
     )
@@ -2479,6 +2487,7 @@ def main():
             telegram_bot.start()
         # start thread nanny
         nanny.start()
+        health_state.mark_ready()
         log.info("Startup complete.")
         # hang around until something goes wrong
         threads.interruptable_sleep.wait()
@@ -2486,6 +2495,8 @@ def main():
     except KeyboardInterrupt, RuntimeWarning, ContextTerminated:
         die()
     finally:
+        health_state.mark_not_ready()
+        health_server.stop()
         tracing.shutdown()
         zmq_term()
     bye()

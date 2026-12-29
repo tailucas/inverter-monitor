@@ -21,7 +21,7 @@ dependencies = [
     "pyserial>=3.5",
     "python-telegram-bot>=22.7",
     "requests>=2.34.2",
-    "tailucas-pylib[creds,monitoring,mq]>=0.7.7",
+    "tailucas-pylib[creds,monitoring,mq]>=0.10.5",
 ]
 
 [build-system]
