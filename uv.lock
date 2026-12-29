@@ -1805,7 +1805,7 @@ wheels = [
 
 [[package]]
 name = "tailucas-pylib"
-version = "0.10.5"
+version = "0.10.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-dateutil" },
@@ -1814,9 +1814,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sentry-sdk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8d/20/968d4f9620d277d6f616a06fe2980a770b47d53284c42d3a572c6219b8cb/tailucas_pylib-0.10.5.tar.gz", hash = "sha256:c887e234f3465922f714304095f147effdd1e510e914e48cd4be10d93d2e7d77", size = 37672, upload-time = "2026-12-29T06:32:38.102Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/85/d7e4c6e5f293cafa10924b6f18c61c35828b4367616e5a27dbdb9e5f8915/tailucas_pylib-0.10.6.tar.gz", hash = "sha256:f977fa7b9aee736f9d4dcb1980ff11bcece72b0ee7e21abb35810dd02b17708c", size = 38180, upload-time = "2026-12-29T06:59:48.567Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/2b/57adbb935de9e6920904d0a8c4105ba1fb969883a9f04a94d6c063c7f61f/tailucas_pylib-0.10.5-py3-none-any.whl", hash = "sha256:0f0a10231f540d546a2ca8e0bbb721bba3735707eec6a9253b2f1a3fd1c2cabb", size = 42849, upload-time = "2026-12-29T06:32:36.703Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/73/89c4e7076fa5148eb16dedf8f93d9e7c26345004597046ecf9fd0c39973f/tailucas_pylib-0.10.6-py3-none-any.whl", hash = "sha256:5bee0aded8ca64214b981b740c72570415df6f1e01a15a40f4903890cef22708", size = 43350, upload-time = "2026-12-29T06:59:47.616Z" },
 ]
 
 [package.optional-dependencies]
