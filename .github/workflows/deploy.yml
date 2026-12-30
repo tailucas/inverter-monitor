@@ -2,8 +2,9 @@
 #
 # Same shape as the reference project (tailucas/simple-app): ci builds and
 # publishes; this workflow pulls one immutable tag and recreates exactly one
-# stack. It never builds, never fetches secrets and never edits
-# docker-compose.yml or .env -- both are host-owned.
+# stack. It never builds and never edits docker-compose.yml (host-owned);
+# .env is refreshed from 1Password before recreate (see the
+# 'Refresh .env from 1Password' step).
 #
 # Image mapping: CI publishes to GHCR (no extra secret), while the host's
 # compose uses the Docker Hub name from `.env` (CONTAINER_NAME). This job pulls
