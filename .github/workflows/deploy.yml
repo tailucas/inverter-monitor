@@ -65,6 +65,34 @@ jobs:
           test -c /dev/ttyUSB0 \
             || { echo "::error::/dev/ttyUSB0 is missing (adapter unplugged or renumbered?)"; exit 1; }
 
+      - name: Refresh .env from 1Password
+        working-directory: ${{ env.STACK_DIR }}
+        env:
+          OP_CONNECT_HOST: http://127.0.0.1:8082
+        run: |
+          set -euo pipefail
+          export PATH="/home/tai/.local/bin:${PATH}"
+
+          pylib_spec="$(sed -n 's/^PYLIB_SPEC ?= //p' Makefile)"
+          test -n "${pylib_spec}" || pylib_spec='tailucas-pylib[creds]==0.10.1'
+          project="$(sed -n 's/^PROJECT_NAME="\(.*\)"$/\1/p' base.env)"
+          test -n "${project}" || { echo "::error::PROJECT_NAME missing from base.env"; exit 1; }
+
+          auth_tmp="$(mktemp)"; trap 'rm -f "${auth_tmp}"' EXIT
+          install -m 600 .env "${auth_tmp}"
+
+          cp -a .env .env.prev
+          /home/tai/.local/bin/uvx --from "${pylib_spec}" dot_env \
+            --item "ENV.${project}" \
+            --base base.env \
+            --auth-file "${auth_tmp}" \
+            --out .env
+          chmod 600 .env
+
+          /home/tai/.local/bin/uvx --from "${pylib_spec}" dot_env \
+            --item "ENV.${project}" --base base.env \
+            --auth-file "${auth_tmp}" --check
+
       - name: Log in to GHCR
         run: |
           set -euo pipefail
