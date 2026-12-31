@@ -46,9 +46,12 @@ One `AppThread` per concern, wired over ZMQ inproc (`URL_WORKER_APP`,
   (`app/serial_reader.py`); assigns friendly BMS names, derives scalars,
   manages PagerDuty heartbeat/count incidents.
 - `WeatherReader`: OpenWeather sampling correlated with inverter data; polls
-  at `[weather] poll_interval_seconds` (default 60 s), HTTP requests time out
-  after 10 s, and failed or malformed fetches back off exponentially (up to
-  600 s) and reset on success.
+  at `[weather] poll_interval_seconds` (default 120 s: 720 calls/day, under
+  the 1,000/day free allowance), HTTP requests time out after 10 s, and failed
+  or malformed fetches back off exponentially (up to 600 s) and reset on
+  success. Fetch failures log at WARNING without a raw traceback; the
+  exception message is sanitized by redacting query-parameter values so the
+  OpenWeather `appid` never reaches logs.
 - `MqttSubscriber`: consumes EventProcessor-forwarded inverter samples and
   caches forwarded weather samples (overcast rationing); subscribes to
   `{topic_prefix}/state/#`, applies the rationing checks (high load,

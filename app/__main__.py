@@ -83,11 +83,21 @@ DEFAULT_POLL_BACKOFF_SECONDS = 0.6
 MAX_POLL_BACKOFF_SECONDS = 60.0
 # generous time bound for detecting implausible SoC steps between polls
 IMPLAUSIBLE_SOC_WINDOW_SECONDS = 120
-# weather: 60 s poll cadence with a bounded HTTP request timeout and
-# exponential backoff (up to 600 s) when a fetch fails
-DEFAULT_WEATHER_POLL_INTERVAL_SECONDS = 60
+# weather: 120 s poll cadence (720 calls/day, within the 1,000/day free
+# allowance) with a bounded HTTP request timeout and exponential backoff
+# (up to 600 s) when a fetch fails
+DEFAULT_WEATHER_POLL_INTERVAL_SECONDS = 120
 MAX_WEATHER_BACKOFF_SECONDS = 600
 WEATHER_REQUEST_TIMEOUT_SECONDS = 10
+# redact all query-parameter values from free-form exception text
+_QUERY_PARAM_VALUE_PATTERN = re.compile(r"([?&][^=\s&#]+=)[^&#\s'\")]+")
+
+
+def redact_query_parameters(text: str) -> str:
+    """Redact query-parameter values embedded in exception text."""
+    return _QUERY_PARAM_VALUE_PATTERN.sub(r"\1***", text)
+
+
 # rolling window for the surplus generation average
 DEFAULT_GENERATION_AVERAGE_SECONDS = 300
 # overcast switch reason: 100 % cloud with a self-extending cooldown (the
@@ -722,14 +732,15 @@ class WeatherReader(AppThread):
                 _weather_duration = time.time() - _weather_start
                 WEATHER_FETCH_DURATION.set(_weather_duration)
                 return None
-        except OSError, ConnectionError, RequestException:
+        except (OSError, ConnectionError, RequestException) as e:
             log.warning(
                 "Problem getting weather data.",
-                exc_info=True,
                 extra={
                     "lat": self.lat,
                     "lon": self.lon,
                     "timeout_secs": WEATHER_REQUEST_TIMEOUT_SECONDS,
+                    "error_type": type(e).__name__,
+                    "error": redact_query_parameters(str(e)),
                 },
             )
             _weather_duration = time.time() - _weather_start

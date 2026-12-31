@@ -73,7 +73,11 @@ log.info(message.format("RabbitMQ control"))                    # .format()
 4. **PagerDuty lifecycle** logs always carry `dedup_key`; trigger/resolve
    failures are INFO (recoverable — retried on the next sample cycle);
    "client not configured" messages stay WARNING.
-5. **No secrets** in logs (API keys, tokens, passwords).
+5. **No secrets** in logs (API keys, tokens, passwords). HTTP client
+   exceptions can embed URLs with credential query parameters (for example
+   OpenWeather's `appid`); log sanitized structured error fields
+   (`error_type`, redacted `error`) without `exc_info=True` for those expected
+   fetch failures.
 6. **Hot loops:** sample chatty per-sample debug logs, and gate expensive
    field construction (e.g. `inverter_supporting_fields`) on
    `log.level == logging.DEBUG`.
